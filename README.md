@@ -41,3 +41,7 @@ npm run dev
 
 ## Environment and deployment
 See `.env.example`. The Supabase URL and anon key are public client configuration. `SUPABASE_SERVICE_ROLE_KEY` is server-only and guarded by `server-only`; never expose it in a client bundle or commit `.env.local`. Deploy via Vercel and set environment values in project settings. Add database migrations and generated types as the schema is introduced.
+
+## Workload intake
+
+Open `/app/workloads/new` to add and validate workload inputs. Draft lines are saved in browser localStorage; the free-text AI description is never persisted. Manual entry does not require Gemini or Supabase credentials. Gemini extraction requires `GEMINI_API_KEY`, the Supabase service-role environment variables, `AI_INTAKE_RATE_LIMIT_SALT`, and the SQL migration in `supabase/migrations`. If the spend guard is unavailable, AI extraction fails closed and manual entry remains available. See `PROMPTS.md`, `MODEL_CATALOG.md`, and `supabase/README.md` for prompt, pricing-source, and cap details.
