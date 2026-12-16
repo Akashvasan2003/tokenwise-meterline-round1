@@ -8,8 +8,6 @@ import { extractionResponseSchema } from "@/lib/ai-intake/schema";
 import { getAiIntakeEnv } from "@/lib/ai-intake/env";
 import { DAILY_IP_REQUEST_LIMIT, DAILY_SPEND_CAP_MICRO_USD, GEMINI_INPUT_USD_PER_MILLION, GEMINI_MODEL_ID, GEMINI_OUTPUT_USD_PER_MILLION, MAX_DESCRIPTION_CHARS, MAX_OUTPUT_TOKENS, MAX_RESERVATION_MICRO_USD, WORKLOAD_EXTRACTION_SYSTEM_PROMPT } from "@/lib/ai-intake/prompt";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
 const requestSchema = z.object({ description: z.string().trim().min(1).max(MAX_DESCRIPTION_CHARS) }).strict();
 const BODY_LIMIT_BYTES = 20_000;
 const TIMEOUT_MS = 20_000;

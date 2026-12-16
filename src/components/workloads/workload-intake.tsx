@@ -7,8 +7,8 @@ import { extractionResponseSchema, type ExtractedFieldName, type ExtractedWorklo
 import { QUALITY_REQUIREMENTS, TASK_TYPES, workloadDraftListSchema, workloadLineListSchema, type WorkloadDraft } from "@/lib/workloads/schema";
 import { calculateWorkloadCosts, type WorkloadCostResult } from "@/lib/pricing/engine";
 import { modelHasTokenPrices } from "@/lib/pricing/catalog";
-
-function usd(value: number | null) { return value === null ? "Unavailable" : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 4 }).format(value); }
+import CostResults from "@/components/results/cost-results";
+import type { WorkloadLine } from "@/lib/workloads/schema";
 
 const STORAGE_KEY = "tokenwise:workloads:v1";
 const MAX_DESCRIPTION_CHARS = 4_000;
@@ -41,7 +41,7 @@ function FieldLabel({ children, source }: { children: React.ReactNode; source?: 
   return <span className="mb-1.5 flex min-h-5 flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-300">{children}{source && <OriginTag source={source} />}</span>;
 }
 
-export default function WorkloadIntake() {
+export default function WorkloadIntake({ bookingUrl }: { bookingUrl?: string }) {
   const [lines, setLines] = useState<WorkloadDraft[]>([newDraft(1)]);
   const [storageReady, setStorageReady] = useState(false);
   const [description, setDescription] = useState("");
@@ -52,6 +52,7 @@ export default function WorkloadIntake() {
   const [validationMessages, setValidationMessages] = useState<string[]>([]);
   const [savedMessage, setSavedMessage] = useState("");
   const [costResults, setCostResults] = useState<WorkloadCostResult[] | null>(null);
+  const [analyzedWorkloads, setAnalyzedWorkloads] = useState<WorkloadLine[]>([]);
 
   useEffect(() => {
     try {
@@ -81,6 +82,8 @@ export default function WorkloadIntake() {
   const canExtract = useMemo(() => description.trim().length > 0 && description.length <= MAX_DESCRIPTION_CHARS, [description]);
   const updateLine = (id: string, changes: Partial<WorkloadDraft>) => {
     setLines((current) => current.map((line) => line.id === id ? { ...line, ...changes } : line));
+    setCostResults(null);
+    setAnalyzedWorkloads([]);
     setValidationMessages([]);
     setSavedMessage("");
   };
@@ -157,6 +160,7 @@ export default function WorkloadIntake() {
     }
     setLines((current) => [...current, ...parsed.data]);
     setCostResults(null);
+    setAnalyzedWorkloads([]);
     setReview(null);
     setDescription("");
     setSavedMessage("Reviewed workloads were added to your manual inputs.");
@@ -166,11 +170,14 @@ export default function WorkloadIntake() {
     const parsed = workloadLineListSchema.safeParse(lines);
     if (!parsed.success) {
       const messages = [...new Set(parsed.error.issues.map((issue) => `${String(issue.path[0] ?? "Workloads")}: ${issue.message}`))];
+      setCostResults(null);
+      setAnalyzedWorkloads([]);
       setValidationMessages(messages);
       setSavedMessage("");
       return;
     }
     setValidationMessages([]);
+    setAnalyzedWorkloads(parsed.data);
     setCostResults(calculateWorkloadCosts(parsed.data));
     setSavedMessage("Analysis uses published token prices and explicit planning assumptions. Review the results below.");
   }
@@ -210,7 +217,7 @@ export default function WorkloadIntake() {
 
     <section className="rounded-2xl border border-white/10 bg-white/[0.025] p-5 sm:p-7" aria-labelledby="manual-intake-title">
       <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Manual input</p><h2 id="manual-intake-title" className="mt-2 text-xl font-semibold">Workload lines</h2><p className="mt-1 text-sm text-slate-400">Enter one line per workload. Blank numeric fields stay blank; the form never guesses token counts.</p></div><button type="button" onClick={addLine} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 px-3 text-sm font-medium hover:border-violet-300/50"><Plus size={16} aria-hidden="true" />Add workload</button></div>
-      <div className="mt-5 space-y-4">{lines.map((line, index) => <article key={line.id} className="rounded-xl border border-white/10 bg-[#0b101d]/80 p-4 sm:p-5"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-medium">Workload {index + 1}</h3><p className="text-xs text-slate-500">Changes save to this browser automatically.</p></div><div className="flex items-center gap-1"><button type="button" onClick={() => duplicateLine(line)} className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 text-xs text-slate-300 hover:bg-white/5" aria-label={`Duplicate ${line.label}`}><Copy size={14} aria-hidden="true" />Duplicate</button><button type="button" onClick={() => { setLines((current) => current.filter((item) => item.id !== line.id)); setCostResults(null); }} className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 text-xs text-rose-200 hover:bg-rose-300/10" aria-label={`Remove ${line.label}`}><Trash2 size={14} aria-hidden="true" />Remove</button></div></div>
+      <div className="mt-5 space-y-4">{lines.map((line, index) => <article key={line.id} className="rounded-xl border border-white/10 bg-[#0b101d]/80 p-4 sm:p-5"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-medium">Workload {index + 1}</h3><p className="text-xs text-slate-500">Changes save to this browser automatically.</p></div><div className="flex items-center gap-1"><button type="button" onClick={() => duplicateLine(line)} className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 text-xs text-slate-300 hover:bg-white/5" aria-label={`Duplicate ${line.label}`}><Copy size={14} aria-hidden="true" />Duplicate</button><button type="button" onClick={() => { setLines((current) => current.filter((item) => item.id !== line.id)); setCostResults(null); setAnalyzedWorkloads([]); }} className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 text-xs text-rose-200 hover:bg-rose-300/10" aria-label={`Remove ${line.label}`}><Trash2 size={14} aria-hidden="true" />Remove</button></div></div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <label><FieldLabel>Workload name</FieldLabel><input className={inputClass} maxLength={80} value={line.label} onChange={(event) => updateLine(line.id, { label: event.currentTarget.value })} /></label>
           <label><FieldLabel>Provider</FieldLabel><select className={selectClass} value={line.provider} onChange={(event) => changeProvider(line.id, event.currentTarget.value as ProviderId)}>{PROVIDERS.map((provider) => <option key={provider} value={provider}>{PROVIDER_LABELS[provider]}</option>)}</select></label>
@@ -226,7 +233,7 @@ export default function WorkloadIntake() {
       </article>)}</div>
       {lines.length === 0 && <div className="mt-5 rounded-xl border border-dashed border-white/15 p-8 text-center text-sm text-slate-400">No workload lines yet. Add one to continue.</div>}
       <div className="mt-5 flex flex-wrap items-center gap-3"><button type="button" onClick={validateManualInputs} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-100 px-4 text-sm font-semibold text-slate-950 hover:bg-white"><Check size={16} aria-hidden="true" />Analyze LLM costs</button><p className="text-xs text-slate-500">Calculations run locally from the published pricing catalog.</p></div>
-      {costResults && <section aria-label="Cost analysis results" className="mt-6 space-y-4 rounded-xl border border-violet-300/20 bg-violet-300/[0.04] p-4 sm:p-5"><div><h3 className="text-lg font-semibold">Monthly cost analysis</h3><p className="mt-1 text-xs leading-5 text-slate-400">Deterministic estimates from {costResults[0]?.assumptions.pricingVersion} pricing. Prices are USD per 1M tokens.</p></div>{costResults.map((result) => <article key={result.workloadId} className="rounded-lg border border-white/10 bg-[#0b101d]/80 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><h4 className="font-semibold">{result.workloadName}</h4><p className="mt-1 text-xs text-slate-400">{TASK_LABELS[result.taskType]} Â· {QUALITY_LABELS[result.qualityRequirement]}</p></div><p className="text-xs text-slate-400">{result.savingsPercent === null ? "Savings unavailable" : `${result.savingsPercent.toFixed(1)}% estimated savings`}</p></div><div className="mt-4 grid gap-3 sm:grid-cols-3"><div><small className="text-xs text-slate-500">Original / month</small><p className="font-semibold">{usd(result.originalCostUsd)}</p></div><div><small className="text-xs text-slate-500">Optimized / month</small><p className="font-semibold">{usd(result.optimizedCostUsd)}</p></div><div><small className="text-xs text-slate-500">Estimated annual savings</small><p className="font-semibold">{usd(result.annualSavingsUsd)}</p></div></div><details className="mt-4 border-t border-white/10 pt-3"><summary className="cursor-pointer text-xs font-medium text-violet-200">Compare each scenario with the original</summary><ul className="mt-2 grid gap-2 text-xs sm:grid-cols-2">{Object.values(result.scenarios).map((stage) => <li key={stage.name} className="flex justify-between gap-3"><span>{stage.name}</span><span className="text-right">{usd(stage.monthlyCostUsd)}<br /><span className="text-slate-500">{stage.savingsVsBaselineUsd === null ? "Baseline comparison unavailable" : `${usd(stage.savingsVsBaselineUsd)} saved vs original`}</span></span></li>)}</ul></details>{result.recommendedBaseModel && <div className="mt-4 border-t border-white/10 pt-3"><p className="text-sm">Recommended base: <strong>{result.recommendedBaseModel.modelName}</strong> <span className="text-xs text-slate-400">({result.recommendedBaseModel.qualityTier})</span></p><p className="mt-1 text-xs leading-5 text-slate-400">{result.recommendedBaseModel.tradeoff}</p><details className="mt-3"><summary className="cursor-pointer text-xs font-medium text-violet-200">Eligible models and price trade-offs</summary><ol className="mt-2 list-inside list-decimal space-y-1 text-xs text-slate-300">{result.recommendations.map((candidate) => <li key={candidate.modelId}><strong>{candidate.modelName}</strong> â€” {usd(candidate.standardMonthlyCostUsd)} per month at {usd(candidate.inputUsdPerMillion)}/{usd(candidate.outputUsdPerMillion)} per 1M input/output tokens; {candidate.qualityTier}. {candidate.tradeoff}</li>)}</ol></details></div>}<div className="mt-4 border-t border-white/10 pt-3"><h5 className="text-xs font-semibold uppercase tracking-wide text-slate-400">Savings by pipeline step</h5><ul className="mt-2 grid gap-1 text-xs text-slate-300 sm:grid-cols-2">{Object.entries(result.levers).map(([name, lever]) => <li key={name} className="flex justify-between gap-3"><span>{name.replace(/[A-Z]/g, (letter) => ` ${letter.toLowerCase()}`)}</span><span>{lever.status === "unavailable" ? "Unavailable" : usd(lever.savingsUsd)}</span></li>)}</ul><p className="mt-3 text-xs leading-5 text-slate-500">Routing assumes {Math.round(result.assumptions.easyRequestShare * 100)}% of remaining non-batch requests are easy. It is not measured traffic. Cache write and refresh costs are excluded. Meterline capacity uses an assumed {result.assumptions.committedCapacityDiscountPercent}% discount.</p>{result.unavailableReasons.length > 0 && <ul className="mt-2 list-disc pl-4 text-xs text-amber-200">{result.unavailableReasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>}</div></article>)}</section>}
+      {costResults && <CostResults workloads={analyzedWorkloads} results={costResults} bookingUrl={bookingUrl} />}
       {validationMessages.length > 0 && <ul role="alert" className="mt-4 space-y-1 rounded-lg border border-rose-300/20 bg-rose-300/[0.06] p-3 text-sm text-rose-100">{validationMessages.map((message) => <li key={message}>{message}</li>)}</ul>}
       {savedMessage && <p role="status" className="mt-4 text-sm text-emerald-200">{savedMessage}</p>}
       <p className="mt-4 border-t border-white/10 pt-4 text-xs leading-5 text-slate-500">Only workload field values and names are stored in this browser. Cost analysis runs locally and results are not stored. The free-text AI description is not saved. No email field or public report is part of this workflow.</p>

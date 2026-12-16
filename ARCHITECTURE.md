@@ -1,22 +1,21 @@
 # Architecture
 
 ## Application shape
-Next.js App Router routes live in `src/app`; shared UI in `src/components`; integrations in `src/services`; platform helpers in `src/lib`; contracts in `src/types`.
+Next.js App Router pages and route handlers live in `src/app`; reusable UI lives in `src/components`; domain integrations and persistence live in `src/services`; shared validation and pure business logic live in `src/lib`; database contracts live in `src/types`.
 
 ## Rendering boundaries
-The landing page and initial dashboard are server-rendered components. Use Client Components for controls that require browser state. Keep provider access and business rules out of presentation components.
+Server Components render the marketing site, dashboard shell, and shareable report. Client Components own interactive workload entry and results presentation. Keep API secrets and privileged Supabase operations in server-only modules. `METERLINE_BOOKING_URL` is deliberately used only as a link destination.
 
-## Data and secrets
-Supabase PostgreSQL is the planned system of record. `src/lib/supabase/client.ts` uses the anon key; `server.ts` provides a cookie-aware server client; `admin.ts` is server-only and reads the service role key. Validate configuration in `src/lib/env.ts`. Use migrations, generated types, and row-level security for tenant-scoped data. Never rely on UI filters for access control.
+## Workload intake and deterministic analysis
+Manual drafts are browser-local and validated with shared Zod schemas. AI intake is optional, server-side Gemini and runs only after a persistent atomic budget reservation and IP check. Extracted fields are reviewed before analysis, and missing token counts require user input. `src/lib/pricing/engine.ts` owns all price selection, eligibility, scenario ordering, and arithmetic. It is pure TypeScript; React only renders its typed outputs.
 
-## Part 1 boundary
-The dashboard is a navigation and empty-state shell. It contains no fabricated usage, cost, savings, provider state, or calculation logic. The landing preview is illustrative product artwork and does not feed dashboard data.
+## Results, reports, and leads
+The results UI appears after successful manual validation and displays the cost engine output. Report submission revalidates inputs, recalculates through the same engine, then invokes one database transaction to persist an anonymized public report and private lead under a persistent IP limit. Public reports use an unguessable bearer token and a strict schema that excludes lead fields and submitted workload names. Anyone with the link can see the contained workload models, volumes, and estimates.
 
-## Future request flow
-1. A route authenticates through the server Supabase client.
-2. A service validates input with Zod and applies domain rules.
-3. The service accesses typed Supabase data under database RLS.
-4. The UI renders permission-scoped results or explicit empty/loading/error states.
+RLS is enabled on report, lead, alert-subscription, and IP-count tables with no anonymous policies. Supabase service-role access is limited to server-only services. Resend is called after report persistence, so mail failure does not discard a saved report. A `CRON_SECRET`-protected Vercel cron delivers opt-in catalog-change alerts.
 
-## Quality and deployment
-Use TypeScript strict mode, ESLint, Vitest, and Recharts only with real time-series data. Vercel hosts Next.js; Supabase provides PostgreSQL and authentication. Configure secrets in deployment settings, never source control.
+## Secrets and budget limits
+`src/lib/env.ts` validates configuration. Only Supabase URL and anon key are public. Service-role, Gemini, Resend, rate-limit salts, and cron secrets are server-only. The existing AI intake route is the only LLM spend boundary and retains a persistent atomic $5/day reservation cap. It fails closed if reservation or accounting fails. The application cap constrains authorized reservations but cannot reverse a provider charge or guarantee the exact eventual invoice after an ambiguous network failure.
+
+## Verification and deployment
+Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build`. Apply migrations in order from `supabase/migrations`. Set the environment in `.env.local` for development and Vercel project settings for deployment. See `README.md` and `supabase/README.md` for email, report, cron, and database setup.
