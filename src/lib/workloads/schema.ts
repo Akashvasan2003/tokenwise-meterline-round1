@@ -1,8 +1,10 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 import { findModel, PROVIDERS } from "@/lib/models/catalog";
 
 export const TASK_TYPES = ["chat", "classification_extraction", "summarisation", "code_generation", "rag_qa", "agentic_multi_step"] as const;
 export const QUALITY_REQUIREMENTS = ["frontier_required", "good_enough", "cheapest_that_works"] as const;
+export type TaskType = (typeof TASK_TYPES)[number];
+export type QualityRequirement = (typeof QUALITY_REQUIREMENTS)[number];
 export const taskTypeSchema = z.enum(TASK_TYPES);
 export const qualityRequirementSchema = z.enum(QUALITY_REQUIREMENTS);
 export const providerSchema = z.enum(PROVIDERS);

@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import WorkloadIntake from "@/components/workloads/workload-intake";
 
@@ -12,7 +12,7 @@ export default function NewWorkloadPage() {
         <div className="mb-8 max-w-3xl">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-300">Workload intake</p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Describe what your team runs.</h1>
-          <p className="mt-3 text-sm leading-6 text-slate-400">Add workloads manually or use AI to draft them from a plain-English description. Review every extracted value before adding it. This step does not calculate costs.</p>
+          <p className="mt-3 text-sm leading-6 text-slate-400">Add workloads manually or use AI to draft them from a plain-English description. Review every extracted value before adding it. Analysis runs locally after you validate your inputs.</p>
         </div>
         <WorkloadIntake />
       </div>
