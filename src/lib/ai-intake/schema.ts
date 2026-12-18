@@ -38,7 +38,8 @@ export const extractedWorkloadSchema = z.object({
   if ((provider === null) !== (modelId === null)) {
     ctx.addIssue({ code: "custom", path: [provider === null ? "provider" : "modelId", "value"], message: "Confirm both provider and model, or leave both missing." });
   }
-  if (provider && modelId && !findModel(provider, modelId)) {
+  const model = provider && modelId ? findModel(provider, modelId) : undefined;
+  if (provider && modelId && (!model || ("selectable" in model && model.selectable === false))) {
     ctx.addIssue({ code: "custom", path: ["modelId", "value"], message: "Model ID is not in the provider catalog." });
   }
   const monthly = line.requestsPerMonth.value;

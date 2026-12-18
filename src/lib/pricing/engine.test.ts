@@ -66,6 +66,11 @@ describe("deterministic cost engine", () => {
     expect(result.unavailableReasons).toContain("Original-model cost comparison is unavailable because its published price is missing.");
   });
 
+  it("uses published Groq Qwen preview pricing for documented task families", () => {
+    const result = calculateWorkloadCost(line({ provider: "groq", modelId: "qwen/qwen3.8-27b", taskType: "code_generation", qualityRequirement: "good_enough" }));
+    expect(result.originalCostUsd).toBe(0.0056);
+  });
+
   it("does not permit an unrelated task model into recommendations", () => {
     const result = calculateWorkloadCost(line({ taskType: "agentic_multi_step", qualityRequirement: "cheapest_that_works" }));
     expect(result.recommendations.some((candidate) => candidate.modelId === "ministral-3-3b")).toBe(false);

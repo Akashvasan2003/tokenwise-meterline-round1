@@ -22,7 +22,7 @@ const taskCoverage: Record<string, readonly TaskType[]> = {
   "deepseek-v4-pro": TASK_TYPES,
   "deepseek-flash": TASK_TYPES,
   "openai/gpt-oss-120b": TASK_TYPES,
-  "llama-3.3-70b-versatile": TASK_TYPES,
+  "qwen/qwen3.8-27b": ["chat", "code_generation", "agentic_multi_step"],
   "openai/gpt-oss-20b": ["chat", "classification_extraction", "summarisation"],
 };
 const officialEvidence: Record<string, { tier: EvidenceQualityTier; url: string; rationale: string; tradeoff: string }> = {
@@ -42,7 +42,7 @@ const officialEvidence: Record<string, { tier: EvidenceQualityTier; url: string;
   "deepseek-v4-pro": { tier: "frontier", url: "https://api-docs.deepseek.com/updates/", rationale: "DeepSeek publishes V4 Pro agentic coding, reasoning and long-context claims and benchmark reports.", tradeoff: "Model routing/version status is changing; verify deployed model and billing before relying on this row." },
   "deepseek-flash": { tier: "strong", url: "https://api-docs.deepseek.com/updates/", rationale: "The current Flash update reports Terminal-Bench 4.1 and SWE-sweep results and describes improved agent performance.", tradeoff: "Provider-reported scores use specific harnesses; performance is not identical to Pro across every task." },
   "openai/gpt-oss-120b": { tier: "strong", url: "https://console.groq.com/docs/model/openai/gpt-oss-120b", rationale: "Groqâ€™s model card includes MMLU and SWE-Bench scores and tool-use/agent capability details.", tradeoff: "Open-weight benchmark results do not establish equivalence to proprietary frontier models." },
-  "llama-3.3-70b-versatile": { tier: "strong", url: "https://console.groq.com/docs/models", rationale: "Groq lists the model as a production model with 131K context and tool-capable hosting.", tradeoff: "Groq marks it enterprise/contact sales; no public token price is available." },
+  "qwen/qwen3.8-27b": { tier: "strong", url: "https://console.groq.com/docs/model/qwen/qwen3.8-27b", rationale: "Groq’s preview model card reports GPQA Diamond, LiveCodeBench, SWE-bench Pro, and Terminal-Bench 2.1 results.", tradeoff: "Preview availability may change. Vendor-reported scores do not guarantee task success." },
   "openai/gpt-oss-20b": { tier: "efficient", url: "https://console.groq.com/docs/models", rationale: "Groq lists GPT-OSS 20B as a production open-weight model with 131K context and tool use.", tradeoff: "Lower parameter budget than 120B; validate task quality before routing production traffic." },
 };
 

@@ -9,6 +9,8 @@ export interface ModelInfo {
   contextWindowTokens: number | null;
   modelDocsUrl: string;
   pricingUrl: string;
+  status?: "preview" | "deprecated";
+  selectable?: boolean;
 }
 
 /** Provider and model identity metadata. Versioned token prices live in the pricing catalog. */
@@ -29,7 +31,8 @@ export const MODEL_CATALOG = [
   { id: "deepseek-v4-pro", name: "DeepSeek V4 Pro", provider: "deepseek", tier: "flagship", contextWindowTokens: 1048576, modelDocsUrl: "https://api-docs.deepseek.com/quick_start/pricing/", pricingUrl: "https://api-docs.deepseek.com/quick_start/pricing/" },
   { id: "deepseek-flash", name: "DeepSeek V4.1 Flash", provider: "deepseek", tier: "smallest", contextWindowTokens: 1048576, modelDocsUrl: "https://api-docs.deepseek.com/api/list-models/", pricingUrl: "https://api-docs.deepseek.com/quick_start/pricing/" },
   { id: "openai/gpt-oss-120b", name: "GPT OSS 120B (Groq)", provider: "groq", tier: "flagship", contextWindowTokens: 131072, modelDocsUrl: "https://console.groq.com/docs/models", pricingUrl: "https://console.groq.com/docs/models" },
-  { id: "llama-3.3-70b-versatile", name: "Llama 3.3 70B Versatile (Groq)", provider: "groq", tier: "mid", contextWindowTokens: 131072, modelDocsUrl: "https://console.groq.com/docs/models", pricingUrl: "https://console.groq.com/docs/models" },
+  { id: "qwen/qwen3.8-27b", name: "Qwen 3.8 27B (Groq preview)", provider: "groq", tier: "mid", contextWindowTokens: 131072, modelDocsUrl: "https://console.groq.com/docs/model/qwen/qwen3.8-27b", pricingUrl: "https://console.groq.com/docs/model/qwen/qwen3.8-27b", status: "preview" },
+  { id: "llama-3.3-70b-versatile", name: "Llama 3.3 70B Versatile (Groq, deprecated)", provider: "groq", tier: "mid", contextWindowTokens: 131072, modelDocsUrl: "https://console.groq.com/docs/deprecations", pricingUrl: "https://console.groq.com/docs/models", status: "deprecated", selectable: false },
   { id: "openai/gpt-oss-20b", name: "GPT OSS 20B (Groq)", provider: "groq", tier: "smallest", contextWindowTokens: 131072, modelDocsUrl: "https://console.groq.com/docs/models", pricingUrl: "https://console.groq.com/docs/models" },
 ] as const satisfies readonly ModelInfo[];
 
@@ -43,7 +46,7 @@ export const MODEL_TIER_LABELS: Record<ModelTier, string> = {
 };
 
 export function modelsForProvider(provider: ProviderId) {
-  return MODEL_CATALOG.filter((model) => model.provider === provider);
+  return MODEL_CATALOG.filter((model) => model.provider === provider && (!("selectable" in model) || model.selectable !== false));
 }
 
 export function findModel(provider: ProviderId, modelId: string) {

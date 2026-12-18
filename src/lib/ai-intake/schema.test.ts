@@ -38,9 +38,10 @@ describe("Gemini workload extraction output", () => {
   it("rejects unknown providers, catalog mismatches, invalid counts, and extra fields", () => {
     const unknownProvider = { ...validLine, provider: explicit("unknown") };
     const wrongModel = { ...validLine, modelId: explicit("claude-haiku-5-5") };
+    const deprecatedModel = { ...validLine, provider: explicit("groq"), modelId: explicit("llama-3.3-70b-versatile") };
     const negativeCount = { ...validLine, requestsPerMonth: explicit(-2) };
     const extraField = { ...validLine, inventedEstimate: explicit(123) };
-    for (const line of [unknownProvider, wrongModel, negativeCount, extraField]) {
+    for (const line of [unknownProvider, wrongModel, deprecatedModel, negativeCount, extraField]) {
       expect(() => parseGeminiCandidateText(JSON.stringify({ lines: [line], notes: [] }))).toThrow();
     }
   });
