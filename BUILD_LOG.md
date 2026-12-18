@@ -36,6 +36,6 @@
 
 - Hours: Not recorded; this session has no time tracker.
 - Progress: Completed Part 5 documentation, official-source price audit, responsive landing CTA fixes, three real 390px screenshots, GitHub Actions CI, and local production-build browser journey. The audit disabled deprecated Groq Llama for new selection, added Qwen 3.8 preview with cache/batch unavailable, and restored Groq GPT-OSS 120B published rates after the current model table and model card agreed. Typecheck, lint, 21 serial tests, and production build passed. Lighthouse could not be downloaded in this network-restricted environment; no external deployment, Supabase, Resend, or interviews are available in this checkout.
-- Evidence: current working-tree changes and official source URLs in `PRICING_SOURCES.md` after completion.
+- Evidence: Part 5 commit `1d43ad5` dated 2026-12-18; official source URLs in `PRICING_SOURCES.md`.
 
-**History limitation:** The requested five-calendar-day commit spread is not present in the real history. No commit dates have been rewritten or fabricated; the Part 5 changes will receive their actual current date when committed.
+**History limitation:** The requested five-calendar-day commit spread is not present in the real history. No commit dates have been rewritten or fabricated. Part 5 was committed on its actual date, 2026-12-18.
