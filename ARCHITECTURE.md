@@ -62,7 +62,7 @@ flowchart TD
 
 ## Latency and LLM cost controls
 
-Manual calculation has no provider/network latency and processes a maximum of 50 lines against an in-memory catalog. The Gemini request has a 20-second timeout, a 4,000-character description limit, a 2,048-token response ceiling, and a $0.10 reservation per attempt under a persistent $5/day cap; the IP limit is 10 requests/day. Unknown billing can retain the full reservation. The report API caps bodies at 100 KB and applies a persistent five-submission-per-IP-per-day limit. Resend has a 10-second timeout. These are application-side bounds, not a guarantee about a provider invoice after an ambiguous network failure.
+Manual calculation has no provider/network latency and processes a maximum of 50 lines against an in-memory catalog. The Gemini request has a 20-second timeout, a 4,000-character description limit, a 2,048-token response ceiling, a 6-request/minute Upstash IP limit, and a $0.10 reservation per attempt under a persistent Supabase $5/day cap; Supabase also limits each IP to 10 requests/day. Report submissions have a 5-request/minute Upstash limit and a separate persistent five-submission-per-IP-per-day database limit. Upstash failures fail closed for protected routes. Unknown billing can retain the full reservation. The report API caps bodies at 100 KB and applies a persistent five-submission-per-IP-per-day limit. Resend has a 10-second timeout. These are application-side bounds, not a guarantee about a provider invoice after an ambiguous network failure.
 
 ## Scaling to 10,000 reports/day
 

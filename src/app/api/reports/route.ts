@@ -6,6 +6,7 @@ import { ReportIpLimitError, createSupabaseReportStore } from "@/services/report
 import { createReportMailer } from "@/services/reports/resend-mailer";
 import { submitLeadReport } from "@/services/reports/report-service";
 import { getServerEnv } from "@/lib/env";
+import { consumeUpstashRateLimit, fixedWindowRateLimitKey } from "@/lib/rate-limit/upstash";
 
 const BODY_LIMIT_BYTES = 100_000;
 const DAILY_IP_SUBMISSION_LIMIT = 5;
@@ -42,6 +43,10 @@ export async function POST(request: NextRequest) {
   const ip = clientIp(request);
   if (!ip) return json(503, "client_ip_unavailable", "We could not safely rate-limit this request. Try again later.");
   const ipHash = createHash("sha256").update(`${env.REPORT_RATE_LIMIT_SALT}:${ip}`).digest("hex");
+  if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN) return json(503, "rate_limit_not_configured", "Report rate limiting is not configured. Your analysis remains in this browser.");
+  const rateLimit = await consumeUpstashRateLimit({ url: env.UPSTASH_REDIS_REST_URL, token: env.UPSTASH_REDIS_REST_TOKEN, key: fixedWindowRateLimitKey("report", ipHash), limit: 5, windowSeconds: 60 });
+  if (rateLimit === "unavailable") return json(503, "rate_limit_unavailable", "Report rate limiting is unavailable. Your analysis remains in this browser.");
+  if (rateLimit === "limited") return json(429, "rate_limited", "Please wait a minute before submitting another report.");
 
   try {
     const result = await submitLeadReport(parsed.data, { store: createSupabaseReportStore(DAILY_IP_SUBMISSION_LIMIT), mailer: createReportMailer(), publicBaseUrl: env.APP_URL, ipHash });

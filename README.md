@@ -53,6 +53,8 @@ Copy `.env.example` to `.env.local`; use real values only in the local file or d
 | `SALES_NOTIFICATION_EMAIL` | Optional sales-call notifications | Server config |
 | `METERLINE_BOOKING_URL` | Optional booking link | Server config, rendered as a link only |
 | `CRON_SECRET` | Scheduled pricing-alert route | Server secret, 32+ characters |
+| `UPSTASH_REDIS_REST_URL` | Short-window AI and report IP rate limits | Server-only HTTPS URL |
+| `UPSTASH_REDIS_REST_TOKEN` | Short-window AI and report IP rate limits | Server secret |
 
 Never prefix a secret with `NEXT_PUBLIC_`. Apply `supabase/migrations` in filename order before enabling Gemini intake or report saving. See `supabase/README.md` for the atomic $5/day AI reservation and RLS details.
 
@@ -72,17 +74,29 @@ See [TESTS.md](TESTS.md) for the current case inventory and CI workflow. The pro
 1. Create a GitHub repository and add it as `origin` (`git remote -v` currently reports no remote).
 2. Push the branch after reviewing the working tree: `git push -u origin main`.
 3. Create a Supabase project, apply migrations in order, and configure the environment variables above.
-4. Verify a sending domain in Resend; configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL`.
-5. Import the GitHub repository in Vercel, add production environment variables, and deploy. Configure Vercel Cron support for `vercel.json`.
-6. Verify landing, workload, AI/manual review, report persistence, transactional email, public link privacy, social metadata/image, mobile layout, and Lighthouse from the resulting URL. Only then replace “Not deployed” with the verified URL.
+4. Create an Upstash Redis database and add its REST URL and token to the server environment. AI and report routes fail closed if this rate-limit service is missing or unavailable.
+5. Verify a sending domain in Resend; configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL`.
+6. Import the GitHub repository in Vercel, add production environment variables, and deploy. Configure Vercel Cron support for `vercel.json`.
+7. Verify landing, workload, AI/manual review, report persistence, transactional email, public link privacy, social metadata/image, mobile layout, and Lighthouse from the resulting URL. Only then replace ï¿½Not deployedï¿½ with the verified URL.
 
 ## Engineering trade-offs
 
 1. Workload drafts are localStorage-first; accounts, multi-user ownership, and provider billing ingestion are not implemented.
 2. Prices are a reviewed static snapshot. It is reproducible, but needs human version bumps as providers change rates.
-3. Quality tiers are subjective interpretations of public evidence, not measured quality equivalence on a team’s data.
-4. Cache hits, the 70% easy-request split, and Meterline’s 20% capacity discount are planning assumptions. Results are not vendor quotes.
+3. Quality tiers are subjective interpretations of public evidence, not measured quality equivalence on a teamï¿½s data.
+4. Cache hits, the 70% easy-request split, and Meterlineï¿½s 20% capacity discount are planning assumptions. Results are not vendor quotes.
 5. Report storage and lead persistence are transactional, while email is sent afterward. A mail failure preserves the report but delivery is not guaranteed.
+
+## Application routes
+
+- `/` landing page
+- `/app/dashboard` honest workspace overview
+- `/app/workloads/new` workload entry, review, calculation, and results
+- `/app/models` model and price catalog
+- `/app/optimizations` deterministic pipeline guide
+- `/faq` product FAQ
+- `/privacy` current data-handling information
+- `/r/[token]` anonymous shareable report
 
 ## Root submission documents
 

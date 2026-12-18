@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { MODEL_CATALOG } from "@/lib/models/catalog";
 import { extractionResponseSchema } from "@/lib/ai-intake/schema";
 import { getAiIntakeEnv } from "@/lib/ai-intake/env";
+import { consumeUpstashRateLimit, fixedWindowRateLimitKey } from "@/lib/rate-limit/upstash";
 import { DAILY_IP_REQUEST_LIMIT, DAILY_SPEND_CAP_MICRO_USD, GEMINI_INPUT_USD_PER_MILLION, GEMINI_MODEL_ID, GEMINI_OUTPUT_USD_PER_MILLION, MAX_DESCRIPTION_CHARS, MAX_OUTPUT_TOKENS, MAX_RESERVATION_MICRO_USD, WORKLOAD_EXTRACTION_SYSTEM_PROMPT } from "@/lib/ai-intake/prompt";
 
 const requestSchema = z.object({ description: z.string().trim().min(1).max(MAX_DESCRIPTION_CHARS) }).strict();
@@ -58,9 +59,10 @@ export async function POST(request: NextRequest) {
 
   const env = getAiIntakeEnv();
   if (!env.success) return json(503, "ai_guard_not_configured", "AI intake configuration is invalid. Manual entry remains available.");
-  const { GEMINI_API_KEY: apiKey, AI_INTAKE_RATE_LIMIT_SALT: salt } = env.data;
+  const { GEMINI_API_KEY: apiKey, AI_INTAKE_RATE_LIMIT_SALT: salt, UPSTASH_REDIS_REST_URL: redisUrl, UPSTASH_REDIS_REST_TOKEN: redisToken } = env.data;
   if (!apiKey) return json(503, "ai_not_configured", "AI intake is not configured. You can enter and validate workloads manually.");
   if (!salt) return json(503, "ai_guard_not_configured", "AI intake spending protection is not configured. Manual entry remains available.");
+  if (!redisUrl || !redisToken) return json(503, "rate_limit_not_configured", "AI rate limiting is not configured. Manual entry remains available.");
   const ip = getClientIp(request);
   if (!ip) return json(503, "client_ip_unavailable", "The request could not be rate-limited safely. Try manual entry.");
 
@@ -68,6 +70,9 @@ export async function POST(request: NextRequest) {
   try { admin = createAdminClient(); } catch { return json(503, "spend_guard_unavailable", "AI spending protection is unavailable. Configure Supabase and apply its migration, or use manual entry."); }
   const reservationId = randomUUID();
   const ipHash = createHash("sha256").update(`${salt}:${ip}`).digest("hex");
+  const rateLimit = await consumeUpstashRateLimit({ url: redisUrl, token: redisToken, key: fixedWindowRateLimitKey("ai", ipHash), limit: 6, windowSeconds: 60 });
+  if (rateLimit === "unavailable") return json(503, "rate_limit_unavailable", "AI rate limiting is unavailable. Manual entry remains available.");
+  if (rateLimit === "limited") return json(429, "rate_limited", "Please wait a minute before requesting another AI draft. Manual entry remains available.");
   let reservation;
   try { reservation = await admin.rpc("reserve_ai_intake_spend", { p_ip_hash: ipHash, p_reservation_id: reservationId, p_reserve_micro_usd: MAX_RESERVATION_MICRO_USD, p_daily_ip_limit: DAILY_IP_REQUEST_LIMIT, p_daily_cap_micro_usd: DAILY_SPEND_CAP_MICRO_USD }); }
   catch { return json(503, "spend_guard_unavailable", "AI spending protection is unavailable. Try again later or use manual entry."); }
