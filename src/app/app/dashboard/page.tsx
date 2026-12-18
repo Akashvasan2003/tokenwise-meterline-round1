@@ -1,7 +1,40 @@
-import { Activity, ArrowUpRight, BarChart3, Bell, Boxes, ChevronDown, CircleHelp, Command, CreditCard, Gauge, LayoutDashboard, Plus, Settings2, ShieldCheck, Sparkles, Users, Zap } from "lucide-react";
 import Link from "next/link";
-const groups = [
-  { title: "WORKSPACE", items: [["Overview", LayoutDashboard], ["Usage explorer", BarChart3], ["Models", Boxes], ["Optimizations", Zap]] },
-  { title: "MANAGE", items: [["Team members", Users], ["Integrations", Command], ["Billing", CreditCard]] },
-] as const;
-export default function DashboardPage() { return <main className="workspace"><aside className="sidebar"><Link className="brand" href="/"><span className="brand-mark"><Sparkles size={17} /></span>tokenwise</Link><button className="workspace-switch"><b>A</b><span><strong>Acme Studio</strong><small>Free workspace</small></span><ChevronDown size={15} /></button><nav className="side-nav" aria-label="Workspace navigation">{groups.map(g => <div className="nav-group" key={g.title}><span>{g.title}</span>{g.items.map(([label, Icon]) => <a className={label === "Overview" ? "side-link active" : "side-link"} href={label === "Usage explorer" ? "/app/workloads/new" : "#"} key={label}><Icon size={17} />{label}{label === "Optimizations" && <i className="nav-badge">2</i>}</a>)}</div>)}</nav><div className="sidebar-bottom"><a className="side-link" href="#"><Settings2 />Settings</a><a className="side-link" href="#"><CircleHelp />Help center</a><div className="sidebar-plan"><Sparkles /><strong>Need more visibility?</strong><p>Explore plans for growing teams.</p><a href="#">View plans <ArrowUpRight /></a></div><div className="user-row"><b>JD</b><span><strong>Jordan Davis</strong><small>jordan@acme.dev</small></span><ChevronDown /></div></div></aside><section className="workspace-main"><header className="workspace-top"><div>Acme Studio <span>/</span> <strong>Overview</strong></div><div className="top-actions"><button aria-label="Notifications"><Bell /></button><button aria-label="Help"><CircleHelp /></button><b>JD</b></div></header><div className="workspace-content"><div className="page-heading"><div><small>WORKSPACE OVERVIEW</small><h1>Good morning, Jordan</h1><p>Here is an overview of your AI usage.</p></div><button className="date-select">Last 30 days <ChevronDown /></button></div><div className="setup-banner"><span><ShieldCheck /></span><div><strong>Your workspace is ready for its first connection</strong><p>Connect a provider to see usage from across your team.</p></div><a href="/app/workloads/new">Add workloads <ArrowUpRight /></a><button aria-label="Dismiss setup notice">X</button></div><div className="metric-grid">{[["Total spend", CreditCard], ["Total requests", Activity], ["Active models", Boxes], ["Potential savings", Gauge]].map(([label, Icon]) => <article className="metric-card" key={label as string}><div><span>{label as string}</span><Icon /></div><strong>-</strong><small>No usage data yet</small></article>)}</div><div className="workspace-panels"><article className="workspace-panel"><div className="panel-heading"><div><h2>Spend over time</h2><p>Your usage trend will appear here</p></div><button>...</button></div><div className="empty-chart"><span><BarChart3 /></span><strong>No usage data to show</strong><p>Connect a provider to start exploring your spend.</p><a href="#">Connect a provider <ArrowUpRight /></a><div className="empty-grid"><i /><i /><i /><i /></div></div></article><article className="workspace-panel"><div className="panel-heading"><div><h2>Spend by provider</h2><p>Provider breakdown</p></div><button>...</button></div><div className="provider-empty"><span><Boxes /></span><strong>No providers connected</strong><p>Connect your first provider to see a breakdown.</p><a href="#"><Plus />Add integration</a></div></article></div><article className="workspace-panel activity-panel"><div className="panel-heading"><div><h2>Recent activity</h2><p>Changes in your workspace</p></div><a href="#">View all <ArrowUpRight /></a></div><div className="activity-empty"><Activity />No activity yet. Workspace updates will show up here.</div></article></div></section></main> }
+import { ArrowRight, ChartNoAxesCombined, CircleDollarSign, Database, ShieldCheck } from "lucide-react";
+import { WorkspaceNav } from "@/components/navigation/workspace-nav";
+
+export default function DashboardPage() {
+  return (
+    <main className="min-h-screen bg-[#080b14] px-4 py-6 text-slate-100 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl space-y-10">
+        <WorkspaceNav active="Overview" />
+        <header className="max-w-3xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-300">Workspace overview</p>
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Your LLM cost workspace</h1>
+          <p className="mt-3 text-slate-400">Start with the workloads you want to understand. TokenWise does not connect to provider billing or invent usage data.</p>
+        </header>
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Workspace status">
+          {[
+            ["Workload drafts", "This browser", Database],
+            ["Price source", "Published catalog", CircleDollarSign],
+            ["Calculation", "Deterministic", ChartNoAxesCombined],
+            ["Provider access", "Not connected", ShieldCheck],
+          ].map(([label, value, Icon]) => (
+            <article key={label as string} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+              <Icon size={18} className="text-violet-300" aria-hidden="true" />
+              <p className="mt-4 text-sm text-slate-400">{label as string}</p>
+              <p className="mt-1 font-medium text-white">{value as string}</p>
+            </article>
+          ))}
+        </section>
+        <section className="rounded-2xl border border-white/10 bg-gradient-to-br from-violet-500/10 to-blue-500/5 p-6 sm:p-8">
+          <p className="text-sm font-medium text-violet-200">No workload analysis yet</p>
+          <h2 className="mt-2 text-2xl font-semibold">Add a workload to see a real estimate</h2>
+          <p className="mt-2 max-w-2xl leading-7 text-slate-400">Enter request volume and average token counts. Review every value and assumption before calculating or saving a report.</p>
+          <Link href="/app/workloads/new" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-violet-500 px-5 py-3 font-semibold text-white hover:bg-violet-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300">
+            Analyze workloads <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        </section>
+      </div>
+    </main>
+  );
+}
