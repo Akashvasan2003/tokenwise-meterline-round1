@@ -2,7 +2,7 @@
 
 TokenWise estimates monthly LLM token costs from workloads entered by a developer or team. It compares a versioned public-price catalog using a deterministic TypeScript cost engine, with every caching, batch, routing, and capacity assumption visible in results. It does not ingest provider bills or change production traffic.
 
-**Local status:** The production build and a 390px mobile browser journey pass in this checkout. No deployed URL, external demo video, configured Supabase project, Resend account, or GitHub remote is available here.
+**Deployment:** Publicly deployed at [https://tokenwise-meterline-round1.vercel.app](https://tokenwise-meterline-round1.vercel.app). Its production URL returned HTTP 200 without authentication. Manual workload entry and deterministic cost analysis are available. Supabase, Gemini, Upstash, and Resend credentials are not configured in this deployment, so AI intake, report persistence/email, and price alerts require service setup.
 
 ## Screenshots
 
@@ -18,7 +18,7 @@ If the calculated-results image is absent, that step is still pending; do not su
 
 **Demo video:** Pending recording. No video URL is available yet.
 
-**Deployed URL:** Not deployed. Verify the live URL after completing the deployment steps below.
+**Deployed URL:** https://tokenwise-meterline-round1.vercel.app
 
 ## Run locally
 
@@ -71,13 +71,13 @@ See [TESTS.md](TESTS.md) for the current case inventory and CI workflow. The pro
 
 ## Deployment
 
-1. Create a GitHub repository and add it as `origin` (`git remote -v` currently reports no remote).
-2. Push the branch after reviewing the working tree: `git push -u origin main`.
+1. The public repository is [Akashvasan2003/tokenwise-meterline-round1](https://github.com/Akashvasan2003/tokenwise-meterline-round1).
+2. The `main` branch is pushed to `origin`; subsequent pushes trigger Vercel deployments.
 3. Create a Supabase project, apply migrations in order, and configure the environment variables above.
 4. Create an Upstash Redis database and add its REST URL and token to the server environment. AI and report routes fail closed if this rate-limit service is missing or unavailable.
 5. Verify a sending domain in Resend; configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL`.
-6. Import the GitHub repository in Vercel, add production environment variables, and deploy. Configure Vercel Cron support for `vercel.json`.
-7. Verify landing, workload, AI/manual review, report persistence, transactional email, public link privacy, social metadata/image, mobile layout, and Lighthouse from the resulting URL. Only then replace �Not deployed� with the verified URL.
+6. The GitHub repository is connected to the Vercel project `tokenwise-meterline-round1`; add production environment variables and configure Vercel Cron for `vercel.json`.
+7. Recheck landing, workload, AI/manual review, report persistence, transactional email, public-link privacy, social metadata/image, mobile layout, and Lighthouse after configuring services.
 
 ## Engineering trade-offs
 
